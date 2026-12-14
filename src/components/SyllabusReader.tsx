@@ -109,25 +109,9 @@ export const SyllabusReader: React.FC<SyllabusReaderProps> = ({
   return (
     <div ref={topRef} className="flex-1 min-w-0">
       <div className="max-w-[840px] mx-auto w-full pb-16">
-        {/* Breadcrumb Row */}
-        <div className="flex items-center gap-2 text-xs text-neutral-400 pb-4 mb-6 border-b border-neutral-800/80 no-print">
-          <button
-            type="button"
-            onClick={onOpenOverview}
-            className="hover:text-neutral-100 transition-colors cursor-pointer truncate"
-          >
-            {subject.name}
-          </button>
-          <span className="text-neutral-600">/</span>
-          <span className="text-neutral-300">{module.year}</span>
-        </div>
-
         {/* Module Header */}
         <header className="pb-6 border-b border-neutral-800/80">
-          <div className="text-xs font-mono text-neutral-500 tabular-nums">
-            {module.code} · {module.year} · {module.hours}
-          </div>
-          <h1 className="mt-2 text-2xl sm:text-[28px] font-semibold text-neutral-100 tracking-tight leading-tight">
+          <h1 className="text-2xl sm:text-[28px] font-semibold text-neutral-100 tracking-tight leading-tight">
             {module.title}
           </h1>
           <p className="mt-3 text-sm sm:text-[15px] text-neutral-300 leading-relaxed max-w-[75ch]">

@@ -1,10 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { FlashcardsSidebar } from './components/FlashcardsSidebar';
+import { CardStatus, FlashcardsView } from './components/FlashcardsView';
 import { NotesReader } from './components/NotesReader';
 import { NotesSidebar } from './components/NotesSidebar';
 import { SubjectOverview } from './components/SubjectOverview';
 import { SyllabusReader } from './components/SyllabusReader';
 import { SyllabusSidebar } from './components/SyllabusSidebar';
+import { BUSINESS_STUDIES_FLASHCARDS } from './data/flashcards/businessStudies';
+import { ENGLISH_STANDARD_FLASHCARDS } from './data/flashcards/englishStandard';
+import { ENTERPRISE_COMPUTING_FLASHCARDS } from './data/flashcards/enterpriseComputing';
+import { LEGAL_STUDIES_FLASHCARDS } from './data/flashcards/legalStudies';
+import { MATH_ADVANCED_FLASHCARDS } from './data/flashcards/mathAdvanced';
+import { PHYSICS_FLASHCARDS } from './data/flashcards/physics';
+import { SubjectFlashcards } from './data/flashcardsTypes';
 import { BUSINESS_STUDIES_NOTES } from './data/notes/businessStudies';
 import { ENGLISH_STANDARD_NOTES } from './data/notes/englishStandard';
 import { ENTERPRISE_COMPUTING_NOTES } from './data/notes/enterpriseComputing';
@@ -22,6 +31,15 @@ const SUBJECT_NOTES: SubjectNotes[] = [
   LEGAL_STUDIES_NOTES,
   MATH_ADVANCED_NOTES,
   PHYSICS_NOTES,
+];
+
+const SUBJECT_FLASHCARDS: SubjectFlashcards[] = [
+  BUSINESS_STUDIES_FLASHCARDS,
+  ENGLISH_STANDARD_FLASHCARDS,
+  ENTERPRISE_COMPUTING_FLASHCARDS,
+  LEGAL_STUDIES_FLASHCARDS,
+  MATH_ADVANCED_FLASHCARDS,
+  PHYSICS_FLASHCARDS,
 ];
 
 const formatSubPointLines = (sub: SubPoint, lines: string[]) => {
@@ -53,18 +71,19 @@ const formatDotPointLines = (dp: DotPoint, lines: string[]) => {
   }
 };
 
-type ViewMode = 'syllabus' | 'notes' | 'overview';
+type ViewMode = 'syllabus' | 'notes' | 'flashcards' | 'overview';
 
 const DEFAULT_SIDEBAR_WIDTH = 280;
 const MIN_SIDEBAR_WIDTH = 200;
 const MAX_SIDEBAR_WIDTH = 460;
 const SIDEBAR_WIDTH_STORAGE_KEY = 'edu-sidebar-width';
+const FLASHCARDS_PROGRESS_STORAGE_KEY = 'edu-flashcards-progress';
 
 const clampSidebarWidth = (w: number) =>
   Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, w));
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<ViewMode>('syllabus');
+  const [viewMode, setViewMode] = useState<ViewMode>('overview');
   const [yearFilter, setYearFilter] = useState<YearFilter>('All');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -138,9 +157,31 @@ export default function App() {
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('business-studies');
   const [selectedModuleId, setSelectedModuleId] = useState<string>('bs-nature');
-  const [selectedNotesSubjectId, setSelectedNotesSubjectId] = useState<string>('business-studies');
-  const [selectedNotesModuleId, setSelectedNotesModuleId] = useState<string>('bs-nature');
+  const [flashcardsScopeAll, setFlashcardsScopeAll] = useState<boolean>(false);
+  const [flashcardProgress, setFlashcardProgress] = useState<Record<string, CardStatus>>(() => {
+    try {
+      const saved = window.localStorage.getItem(FLASHCARDS_PROGRESS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return {};
+  });
   const [exportConfirmed, setExportConfirmed] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        FLASHCARDS_PROGRESS_STORAGE_KEY,
+        JSON.stringify(flashcardProgress)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [flashcardProgress]);
 
   const activeSubject = useMemo(
     () => SUBJECTS.find((s) => s.id === selectedSubjectId) ?? SUBJECTS[0],
@@ -154,18 +195,37 @@ export default function App() {
   }, [activeSubject, selectedModuleId]);
 
   const activeSubjectNotes = useMemo(
-    () => SUBJECT_NOTES.find((s) => s.subjectId === selectedNotesSubjectId) ?? SUBJECT_NOTES[0],
-    [selectedNotesSubjectId]
+    () => SUBJECT_NOTES.find((s) => s.subjectId === selectedSubjectId) ?? SUBJECT_NOTES[0],
+    [selectedSubjectId]
   );
 
   const activeModuleNotes = useMemo(() => {
     return (
-      activeSubjectNotes.modules.find((m) => m.moduleId === selectedNotesModuleId) ??
+      activeSubjectNotes.modules.find((m) => m.moduleId === selectedModuleId) ??
       activeSubjectNotes.modules[0]
     );
-  }, [activeSubjectNotes, selectedNotesModuleId]);
+  }, [activeSubjectNotes, selectedModuleId]);
 
-  const handleSelectSubject = (subjectId: string) => {
+  const activeFlashcardsDeck = useMemo(
+    () =>
+      SUBJECT_FLASHCARDS.find((s) => s.subjectId === selectedSubjectId) ??
+      SUBJECT_FLASHCARDS[0],
+    [selectedSubjectId]
+  );
+
+  const activeFlashcardsModuleId = flashcardsScopeAll ? 'all' : activeModule.id;
+
+  const handleYearFilterChange = (yr: YearFilter) => {
+    setYearFilter(yr);
+    if (yr !== 'All' && activeModule.year !== yr) {
+      const matchingYearModule = activeSubject.modules.find((m) => m.year === yr);
+      if (matchingYearModule) {
+        setSelectedModuleId(matchingYearModule.id);
+      }
+    }
+  };
+
+  const selectSharedSubject = (subjectId: string, targetView?: ViewMode) => {
     const subj = SUBJECTS.find((s) => s.id === subjectId);
     if (!subj) return;
     setSelectedSubjectId(subjectId);
@@ -176,39 +236,82 @@ export default function App() {
     if (matchingYearModule) {
       setSelectedModuleId(matchingYearModule.id);
     }
-    setViewMode('syllabus');
+    setFlashcardsScopeAll(false);
+    if (targetView) setViewMode(targetView);
+  };
+
+  const handleSelectSubject = (subjectId: string) => {
+    selectSharedSubject(subjectId, 'syllabus');
   };
 
   const handleSelectModule = (subjectId: string, moduleId: string) => {
     setSelectedSubjectId(subjectId);
     setSelectedModuleId(moduleId);
+    setFlashcardsScopeAll(false);
     setViewMode('syllabus');
   };
 
   const handleSelectNotesSubject = (subjectId: string) => {
-    const subj = SUBJECT_NOTES.find((s) => s.subjectId === subjectId);
-    if (!subj) return;
-    setSelectedNotesSubjectId(subjectId);
-    const matchingYearModule =
-      yearFilter === 'All'
-        ? subj.modules[0]
-        : subj.modules.find((m) => m.year === yearFilter) ?? subj.modules[0];
-    if (matchingYearModule) {
-      setSelectedNotesModuleId(matchingYearModule.moduleId);
-    }
-    setViewMode('notes');
+    selectSharedSubject(subjectId, 'notes');
   };
 
   const handleSelectNotesModule = (moduleId: string) => {
-    setSelectedNotesModuleId(moduleId);
+    setSelectedModuleId(moduleId);
+    setFlashcardsScopeAll(false);
     setViewMode('notes');
+  };
+
+  const handleOpenNotesFromFlashcards = (subjectId: string, moduleId: string) => {
+    setSelectedSubjectId(subjectId);
+    setSelectedModuleId(moduleId);
+    setFlashcardsScopeAll(false);
+    setViewMode('notes');
+  };
+
+  const handleSelectFlashcardsSubject = (subjectId: string) => {
+    selectSharedSubject(subjectId, 'flashcards');
+  };
+
+  const handleSelectFlashcardsModule = (moduleId: string) => {
+    if (moduleId === 'all') {
+      setFlashcardsScopeAll(true);
+    } else {
+      setSelectedModuleId(moduleId);
+      setFlashcardsScopeAll(false);
+    }
+    setViewMode('flashcards');
+  };
+
+  const handleMarkCard = (cardId: string, status: CardStatus) => {
+    setFlashcardProgress((prev) => ({
+      ...prev,
+      [cardId]: status,
+    }));
+  };
+
+  const handleResetDeckProgress = (cardIds: string[]) => {
+    setFlashcardProgress((prev) => {
+      const next = { ...prev };
+      for (const id of cardIds) delete next[id];
+      return next;
+    });
   };
 
   const handleExportOutline = () => {
     const lines: string[] = [];
     let filename = 'edu-syllabus.md';
 
-    if (viewMode === 'notes') {
+    if (viewMode === 'flashcards') {
+      filename = `edu-${activeFlashcardsDeck.subjectId}-flashcards.md`;
+      lines.push(`# ${activeFlashcardsDeck.subjectName} — Stage 6 Flashcards`, '');
+      for (const card of activeFlashcardsDeck.cards) {
+        lines.push(`## ${card.moduleTitle} · ${card.topic} (${card.year})`);
+        lines.push(`**Prompt:** ${card.front}`);
+        lines.push(`**Answer:** ${card.back}`);
+        if (card.hint) lines.push(`*Hint:* ${card.hint}`);
+        lines.push('');
+      }
+    } else if (viewMode === 'notes') {
       filename = `edu-${activeSubjectNotes.subjectId}-notes.md`;
       lines.push(`# ${activeSubjectNotes.subjectName} — Complete Stage 6 Notes`, '');
       lines.push(activeSubjectNotes.overview, '');
@@ -326,7 +429,7 @@ export default function App() {
         <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-6">
           {/* Zone 1: Brand Wordmark + Persistent Sidebar Toggle */}
           <div className="flex items-center gap-3 shrink-0">
-            {(viewMode === 'syllabus' || viewMode === 'notes') && (
+            {(viewMode === 'syllabus' || viewMode === 'notes' || viewMode === 'flashcards') && (
               <>
                 <button
                   type="button"
@@ -359,7 +462,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setViewMode('syllabus')}
+              onClick={() => setViewMode('overview')}
               className="text-base font-bold tracking-tight text-neutral-100 whitespace-nowrap shrink-0 cursor-pointer font-display"
             >
               edu
@@ -367,7 +470,18 @@ export default function App() {
           </div>
 
           {/* Zone 2: Clean Single-Line Nav Links */}
-          <nav className="flex items-center gap-6 text-sm font-medium">
+          <nav className="flex items-center gap-5 sm:gap-6 text-sm font-medium">
+            <button
+              type="button"
+              onClick={() => setViewMode('overview')}
+              className={`whitespace-nowrap shrink-0 pb-0.5 border-b transition-colors cursor-pointer ${
+                viewMode === 'overview'
+                  ? 'text-neutral-100 border-neutral-100'
+                  : 'text-neutral-400 border-transparent hover:text-neutral-100'
+              }`}
+            >
+              Overview
+            </button>
             <button
               type="button"
               onClick={() => setViewMode('syllabus')}
@@ -392,14 +506,14 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('overview')}
+              onClick={() => setViewMode('flashcards')}
               className={`whitespace-nowrap shrink-0 pb-0.5 border-b transition-colors cursor-pointer ${
-                viewMode === 'overview'
+                viewMode === 'flashcards'
                   ? 'text-neutral-100 border-neutral-100'
                   : 'text-neutral-400 border-transparent hover:text-neutral-100'
               }`}
             >
-              Overview
+              Flashcards
             </button>
           </nav>
 
@@ -408,8 +522,20 @@ export default function App() {
             <button
               type="button"
               onClick={handleExportOutline}
-              aria-label={viewMode === 'notes' ? 'Export study notes' : 'Export syllabus outline'}
-              title={viewMode === 'notes' ? 'Export study notes' : 'Export syllabus outline'}
+              aria-label={
+                viewMode === 'notes'
+                  ? 'Export study notes'
+                  : viewMode === 'flashcards'
+                    ? 'Export flashcards'
+                    : 'Export syllabus outline'
+              }
+              title={
+                viewMode === 'notes'
+                  ? 'Export study notes'
+                  : viewMode === 'flashcards'
+                    ? 'Export flashcards'
+                    : 'Export syllabus outline'
+              }
               className="p-2 text-neutral-200 bg-[#121212] border border-neutral-800 rounded-lg hover:bg-neutral-800 hover:text-white transition-colors cursor-pointer"
             >
               {exportConfirmed ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
@@ -427,7 +553,7 @@ export default function App() {
               activeSubject={activeSubject}
               activeModuleId={activeModule.id}
               yearFilter={yearFilter}
-              onYearFilterChange={setYearFilter}
+              onYearFilterChange={handleYearFilterChange}
               onSelectSubject={handleSelectSubject}
               onSelectModule={handleSelectModule}
               collapsed={sidebarCollapsed}
@@ -475,7 +601,7 @@ export default function App() {
               activeSubjectNotes={activeSubjectNotes}
               activeModuleId={activeModuleNotes.moduleId}
               yearFilter={yearFilter}
-              onYearFilterChange={setYearFilter}
+              onYearFilterChange={handleYearFilterChange}
               onSelectSubject={handleSelectNotesSubject}
               onSelectModule={handleSelectNotesModule}
               collapsed={sidebarCollapsed}
@@ -516,11 +642,63 @@ export default function App() {
               onOpenSyllabusModule={handleSelectModule}
             />
           </div>
+        ) : viewMode === 'flashcards' ? (
+          <div className="flex items-start flex-1">
+            <FlashcardsSidebar
+              subjectDecks={SUBJECT_FLASHCARDS}
+              activeDeck={activeFlashcardsDeck}
+              activeModuleId={activeFlashcardsModuleId}
+              yearFilter={yearFilter}
+              onYearFilterChange={handleYearFilterChange}
+              onSelectSubject={handleSelectFlashcardsSubject}
+              onSelectModule={handleSelectFlashcardsModule}
+              collapsed={sidebarCollapsed}
+              width={sidebarWidth}
+              mobileOpen={mobileMenuOpen}
+              onCloseMobile={() => setMobileMenuOpen(false)}
+            />
+
+            {!sidebarCollapsed && (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize sidebar"
+                aria-valuemin={MIN_SIDEBAR_WIDTH}
+                aria-valuemax={MAX_SIDEBAR_WIDTH}
+                aria-valuenow={sidebarWidth}
+                tabIndex={0}
+                onPointerDown={handleStartSidebarResize}
+                onDoubleClick={() => setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}
+                onKeyDown={handleDividerKeyDown}
+                title="Drag to resize sidebar (double-click to reset)"
+                className="hidden lg:flex items-center justify-center sticky top-[72px] h-[calc(100vh-96px)] w-8 xl:w-10 shrink-0 cursor-col-resize select-none touch-none group no-print focus:outline-none"
+              >
+                <div
+                  className={`relative h-full transition-colors ${
+                    isResizingSidebar
+                      ? 'w-[2px] bg-neutral-400'
+                      : 'w-px bg-neutral-800 group-hover:w-[2px] group-hover:bg-neutral-500 group-focus-visible:w-[2px] group-focus-visible:bg-neutral-400'
+                  }`}
+                />
+              </div>
+            )}
+
+            <FlashcardsView
+              activeDeck={activeFlashcardsDeck}
+              activeModuleId={activeFlashcardsModuleId}
+              yearFilter={yearFilter}
+              progress={flashcardProgress}
+              onMarkCard={handleMarkCard}
+              onResetDeckProgress={handleResetDeckProgress}
+              onOpenNotes={handleOpenNotesFromFlashcards}
+              onOpenSyllabus={handleSelectModule}
+            />
+          </div>
         ) : (
           <SubjectOverview
             subjects={SUBJECTS}
             yearFilter={yearFilter}
-            onYearFilterChange={setYearFilter}
+            onYearFilterChange={handleYearFilterChange}
             onOpenModule={handleSelectModule}
           />
         )}

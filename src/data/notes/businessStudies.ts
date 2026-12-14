@@ -222,6 +222,25 @@ export const BUSINESS_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        timeline: {
+          caption: 'Business Life Cycle Trajectory',
+          events: [
+            { date: 'Stage 1', title: 'Establishment', detail: 'Slow sales, high start-up costs, negative cash flow; focus on customer base & survival.' },
+            { date: 'Stage 2', title: 'Growth', detail: 'Rapid revenue expansion; introduce formal systems, extra staff, and incorporate (Pty Ltd).' },
+            { date: 'Stage 3', title: 'Maturity', detail: 'Sales plateau in saturated market; defend share via efficiency, differentiation & loyalty.' },
+            { date: 'Stage 4', title: 'Post-Maturity', detail: 'Diverges into Steady State, Decline (cessation/liquidation), or Renewal (new products/markets).' },
+          ],
+        },
+        recall: [
+          {
+            question: 'What is the key difference between Voluntary Administration, Receivership, and Liquidation?',
+            answer: 'Voluntary Administration brings in an independent administrator to try trading the company out of trouble; Receivership occurs when a secured creditor appoints a receiver to sell specific secured assets; Liquidation winds up the entire company, sells all assets, pays creditors in priority, and deregisters the company.',
+          },
+          {
+            question: 'Why does limited liability protect shareholders in a Pty Ltd or Ltd company?',
+            answer: 'Because an incorporated company is a separate legal entity—shareholders’ personal assets cannot be seized for company debts beyond any unpaid amount on their shares.',
+          },
+        ],
       },
     ],
   },
@@ -580,10 +599,17 @@ export const BUSINESS_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        widget: 'break-even',
         formulas: [
           '$\\text{Total Revenue (TR)} = \\text{Price (P)} \\times \\text{Quantity (Q)}$',
           '$\\text{Total Cost (TC)} = \\text{Fixed Costs (FC)} + \\text{Total Variable Costs (VC)}$',
           '$\\text{Break-Even Quantity (Q)} = \\frac{\\text{Total Fixed Costs}}{\\text{Unit Price} - \\text{Unit Variable Cost}}$',
+        ],
+        recall: [
+          {
+            question: 'A café has Fixed Costs of $12,000/month, sells coffee for $5, and incurs $2 variable cost per cup. What is its monthly break-even point?',
+            answer: 'Contribution margin $= \\$5 - \\$2 = \\$3$ per cup. Break-even quantity $= \\$12,000 \\div \\$3 = 4,000$ cups (or $\\$20,000$ in sales revenue).',
+          },
         ],
       },
       {
@@ -737,6 +763,20 @@ export const BUSINESS_STUDIES_NOTE_MODULES: ModuleNotes[] = [
               'Customer service: responsiveness, courtesy, and after-sales support that differentiate the brand.',
               'Warranties: statutory and voluntary promises to repair or replace defective goods—high warranty claims signal quality failures in transformation.',
             ],
+          },
+        ],
+        flow: {
+          caption: 'Operations Transformation Process',
+          steps: [
+            { title: 'Inputs', detail: 'Transformed (Materials, Info, Customers) + Transforming (HR, Facilities)' },
+            { title: 'Transformation', detail: '4Vs (Volume, Variety, Variation, Visibility), Gantt/CPA, Tech & Layout' },
+            { title: 'Outputs', detail: 'Finished goods/services + Customer service & Warranties' },
+          ],
+        },
+        recall: [
+          {
+            question: 'In Critical Path Analysis (CPA), why is the critical path the LONGEST path rather than the shortest?',
+            answer: 'Because all parallel tasks must finish before the project is complete—the longest sequence of dependent tasks dictates the minimum possible total completion time.',
           },
         ],
       },
@@ -936,6 +976,17 @@ export const BUSINESS_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        flow: {
+          caption: 'Marketing Planning Process (SMEIDI)',
+          steps: [
+            { title: 'Situational Analysis', detail: 'SWOT & Product Life Cycle' },
+            { title: 'Market Research', detail: 'Primary & Secondary data' },
+            { title: 'Objectives', detail: 'Market share & growth goals' },
+            { title: 'Target Markets', detail: 'Mass, Segmented, or Niche' },
+            { title: 'Strategies (7Ps)', detail: 'Product, Price, Promo, Place + 3Ps' },
+            { title: 'Implement & Control', detail: 'Forecasts, variances & revision' },
+          ],
+        },
       },
       {
         id: 'mkt-strategies',
@@ -1129,12 +1180,19 @@ export const BUSINESS_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        widget: 'financial-ratios',
         formulas: [
           '$\\text{Current Ratio} = \\frac{\\text{Current Assets}}{\\text{Current Liabilities}}$',
           '$\\text{Debt to Equity Ratio} = \\frac{\\text{Total Liabilities}}{\\text{Total Equity}}$',
           '$\\text{Gross Profit Ratio} = \\frac{\\text{Gross Profit}}{\\text{Sales}} \\times 100\\%, \\quad \\text{Net Profit Ratio} = \\frac{\\text{Net Profit}}{\\text{Sales}} \\times 100\\%$',
           '$\\text{Return on Equity (ROE)} = \\frac{\\text{Net Profit}}{\\text{Total Equity}} \\times 100\\%$',
           '$\\text{Expense Ratio} = \\frac{\\text{Total Expenses}}{\\text{Sales}} \\times 100\\%, \\quad \\text{AR Turnover} = \\frac{\\text{Sales}}{\\text{Accounts Receivable}} \\;\\;\\left(\\text{Days} = \\frac{365}{\\text{AR Turnover}}\\right)$',
+        ],
+        recall: [
+          {
+            question: 'If a business has a Current Ratio of 0.85:1 and AR Turnover of 5 times/year, which financial strategies should it prioritise?',
+            answer: 'Improve liquidity and collections via factoring accounts receivable, offering early-payment discounts, distributing supplier payments, or sale-and-leaseback of non-current assets.',
+          },
         ],
       },
       {
@@ -1336,6 +1394,15 @@ export const BUSINESS_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        flow: {
+          caption: 'The Human Resource Cycle',
+          steps: [
+            { title: '1. Acquisition', detail: 'Planning, recruitment & selection' },
+            { title: '2. Development', detail: 'Induction, training & appraisals' },
+            { title: '3. Maintenance', detail: 'Culture, rewards, NES & WHS' },
+            { title: '4. Separation', detail: 'Voluntary or involuntary exit' },
+          ],
+        },
       },
       {
         id: 'hr-strategies',

@@ -18,15 +18,67 @@ export interface NotePoint {
   example?: string;
 }
 
+export interface NoteFlowStep {
+  title: string;
+  detail: string;
+}
+
+export interface NoteTimelineEvent {
+  date: string;
+  title: string;
+  detail: string;
+}
+
+export interface NoteAuthority {
+  name: string;
+  kind: 'Legislation' | 'Case' | 'Treaty' | 'Case Study' | 'Experiment';
+  summary: string;
+}
+
+export interface NoteRecallItem {
+  question: string;
+  answer: string;
+}
+
+export type NoteWidgetType =
+  | 'break-even'
+  | 'financial-ratios'
+  | 'court-hierarchy'
+  | 'risk-matrix'
+  | 'sql-sandbox'
+  | 'expert-system'
+  | 'projectile-motion'
+  | 'snell-optics'
+  | 'special-relativity'
+  | 'trig-unit-circle'
+  | 'calculus-curve'
+  | 'normal-zscore'
+  | 'essay-architect'
+  | 'craft-modes';
+
 export interface NoteSection {
   id: string;
   title: string;
   syllabusTag: string;
   summary: string;
   points: NotePoint[];
+  flow?: {
+    caption?: string;
+    steps: NoteFlowStep[];
+  };
+  timeline?: {
+    caption?: string;
+    events: NoteTimelineEvent[];
+  };
+  authorities?: {
+    caption?: string;
+    items: NoteAuthority[];
+  };
+  widget?: NoteWidgetType;
   formulas?: string[];
   table?: NoteTable;
   keyTerms?: NoteKeyTerm[];
+  recall?: NoteRecallItem[];
 }
 
 export interface ModuleNotes {

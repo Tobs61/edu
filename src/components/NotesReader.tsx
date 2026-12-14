@@ -2,6 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Search, X } from 'lucide-react';
 import { ModuleNotes, NoteSection, SubjectNotes } from '../data/notesTypes';
 import { MathText } from './MathText';
+import {
+  ActiveRecallList,
+  AuthoritiesGrid,
+  FlowDiagram,
+  NoteWidget,
+  TimelineView,
+} from './NotesVisuals';
 
 interface NotesReaderProps {
   subjectNotes: SubjectNotes;
@@ -35,11 +42,38 @@ const sectionMatchesQuery = (sec: NoteSection, q: string): string | null => {
       return pt.example;
     }
   }
+  if (sec.flow) {
+    const flowHit = sec.flow.steps.find(
+      (s) => s.title.toLowerCase().includes(q) || s.detail.toLowerCase().includes(q)
+    );
+    if (flowHit) return `${flowHit.title}: ${flowHit.detail}`;
+  }
+  if (sec.timeline) {
+    const timeHit = sec.timeline.events.find(
+      (ev) =>
+        ev.title.toLowerCase().includes(q) ||
+        ev.detail.toLowerCase().includes(q) ||
+        ev.date.toLowerCase().includes(q)
+    );
+    if (timeHit) return `${timeHit.date} — ${timeHit.title}: ${timeHit.detail}`;
+  }
+  if (sec.authorities) {
+    const authHit = sec.authorities.items.find(
+      (a) => a.name.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q)
+    );
+    if (authHit) return `${authHit.name}: ${authHit.summary}`;
+  }
   if (sec.keyTerms) {
     const termHit = sec.keyTerms.find(
       (kt) => kt.term.toLowerCase().includes(q) || kt.definition.toLowerCase().includes(q)
     );
     if (termHit) return `${termHit.term}: ${termHit.definition}`;
+  }
+  if (sec.recall) {
+    const recHit = sec.recall.find(
+      (r) => r.question.toLowerCase().includes(q) || r.answer.toLowerCase().includes(q)
+    );
+    if (recHit) return `${recHit.question} — ${recHit.answer}`;
   }
   return null;
 };
@@ -360,6 +394,30 @@ export const NotesReader: React.FC<NotesReaderProps> = ({
                 </div>
               )}
 
+              {/* Process Flow Diagram */}
+              {section.flow && (
+                <FlowDiagram caption={section.flow.caption} steps={section.flow.steps} />
+              )}
+
+              {/* Chronological Timeline */}
+              {section.timeline && (
+                <TimelineView
+                  caption={section.timeline.caption}
+                  events={section.timeline.events}
+                />
+              )}
+
+              {/* Interactive Sandbox / Visualiser */}
+              {section.widget && <NoteWidget type={section.widget} />}
+
+              {/* Key Legislation / Cases / Case Studies */}
+              {section.authorities && section.authorities.items.length > 0 && (
+                <AuthoritiesGrid
+                  caption={section.authorities.caption}
+                  items={section.authorities.items}
+                />
+              )}
+
               {/* Key Terms */}
               {section.keyTerms && section.keyTerms.length > 0 && (
                 <div className="pt-1">
@@ -382,6 +440,11 @@ export const NotesReader: React.FC<NotesReaderProps> = ({
                     ))}
                   </div>
                 </div>
+              )}
+
+              {/* Active Recall Checkpoints */}
+              {section.recall && section.recall.length > 0 && (
+                <ActiveRecallList items={section.recall} />
               )}
             </section>
           ))}

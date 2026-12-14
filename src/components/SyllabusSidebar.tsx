@@ -12,6 +12,7 @@ interface SyllabusSidebarProps {
   onSelectSubject: (subjectId: string) => void;
   onSelectModule: (subjectId: string, moduleId: string) => void;
   collapsed?: boolean;
+  width?: number;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
@@ -25,6 +26,7 @@ export const SyllabusSidebar: React.FC<SyllabusSidebarProps> = ({
   onSelectSubject,
   onSelectModule,
   collapsed = false,
+  width = 280,
   mobileOpen = false,
   onCloseMobile,
 }) => {
@@ -125,9 +127,6 @@ export const SyllabusSidebar: React.FC<SyllabusSidebarProps> = ({
                         }`}
                       >
                         <div className="text-[13px] font-medium leading-snug">{mod.title}</div>
-                        <div className="mt-0.5 text-[11px] font-mono text-neutral-500 tabular-nums">
-                          {mod.code} · {mod.hours}
-                        </div>
                       </button>
                     );
                   })}
@@ -143,7 +142,10 @@ export const SyllabusSidebar: React.FC<SyllabusSidebarProps> = ({
     <>
       {/* Desktop Collapsible Sticky Sidebar */}
       {!collapsed && (
-        <aside className="hidden lg:block w-[280px] shrink-0 sticky top-[72px] h-[calc(100vh-96px)] no-print">
+        <aside
+          style={{ width: `${width}px` }}
+          className="hidden lg:block shrink-0 sticky top-[72px] h-[calc(100vh-96px)] no-print"
+        >
           {sidebarBody}
         </aside>
       )}

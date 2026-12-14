@@ -1,13 +1,28 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { NotesReader } from './components/NotesReader';
 import { NotesSidebar } from './components/NotesSidebar';
 import { SubjectOverview } from './components/SubjectOverview';
 import { SyllabusReader } from './components/SyllabusReader';
 import { SyllabusSidebar } from './components/SyllabusSidebar';
-import { SUBJECT_NOTES } from './data/notes/notesData';
+import { BUSINESS_STUDIES_NOTES } from './data/notes/businessStudies';
+import { ENGLISH_STANDARD_NOTES } from './data/notes/englishStandard';
+import { ENTERPRISE_COMPUTING_NOTES } from './data/notes/enterpriseComputing';
+import { LEGAL_STUDIES_NOTES } from './data/notes/legalStudies';
+import { MATH_ADVANCED_NOTES } from './data/notes/mathAdvanced';
+import { PHYSICS_NOTES } from './data/notes/physics';
+import { SubjectNotes } from './data/notesTypes';
 import { DotPoint, SUBJECTS, SubPoint } from './data/syllabusData';
 import { YearFilter } from './utils/syllabusHelpers';
+
+const SUBJECT_NOTES: SubjectNotes[] = [
+  BUSINESS_STUDIES_NOTES,
+  ENGLISH_STANDARD_NOTES,
+  ENTERPRISE_COMPUTING_NOTES,
+  LEGAL_STUDIES_NOTES,
+  MATH_ADVANCED_NOTES,
+  PHYSICS_NOTES,
+];
 
 const formatSubPointLines = (sub: SubPoint, lines: string[]) => {
   if (typeof sub === 'string') {
@@ -40,11 +55,86 @@ const formatDotPointLines = (dp: DotPoint, lines: string[]) => {
 
 type ViewMode = 'syllabus' | 'notes' | 'overview';
 
+const DEFAULT_SIDEBAR_WIDTH = 280;
+const MIN_SIDEBAR_WIDTH = 200;
+const MAX_SIDEBAR_WIDTH = 460;
+const SIDEBAR_WIDTH_STORAGE_KEY = 'edu-sidebar-width';
+
+const clampSidebarWidth = (w: number) =>
+  Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, w));
+
 export default function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('syllabus');
   const [yearFilter, setYearFilter] = useState<YearFilter>('All');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+    try {
+      const saved = window.localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY);
+      if (saved) {
+        const parsed = Number(saved);
+        if (Number.isFinite(parsed)) return clampSidebarWidth(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return DEFAULT_SIDEBAR_WIDTH;
+  });
+  const [isResizingSidebar, setIsResizingSidebar] = useState(false);
+  const dragStateRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(sidebarWidth));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [sidebarWidth]);
+
+  useEffect(() => {
+    if (!isResizingSidebar) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const drag = dragStateRef.current;
+      if (!drag) return;
+      setSidebarWidth(clampSidebarWidth(drag.startWidth + (e.clientX - drag.startX)));
+    };
+
+    const stopResizing = () => {
+      dragStateRef.current = null;
+      setIsResizingSidebar(false);
+    };
+
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', stopResizing);
+    window.addEventListener('pointercancel', stopResizing);
+
+    return () => {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', stopResizing);
+      window.removeEventListener('pointercancel', stopResizing);
+    };
+  }, [isResizingSidebar]);
+
+  const handleStartSidebarResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    dragStateRef.current = { startX: e.clientX, startWidth: sidebarWidth };
+    setIsResizingSidebar(true);
+  };
+
+  const handleDividerKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setSidebarWidth((w) => clampSidebarWidth(w - 16));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setSidebarWidth((w) => clampSidebarWidth(w + 16));
+    }
+  };
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('business-studies');
   const [selectedModuleId, setSelectedModuleId] = useState<string>('bs-nature');
@@ -152,6 +242,39 @@ export default function App() {
             lines.push('**Key Formulas & Ratios**');
             for (const f of sec.formulas) {
               lines.push(`- ${f}`);
+            }
+            lines.push('');
+          }
+          if (sec.flow) {
+            lines.push(`**${sec.flow.caption ?? 'Process Flow'}**`);
+            lines.push(sec.flow.steps.map((s) => `${s.title} (${s.detail})`).join(' → '), '');
+          }
+          if (sec.timeline) {
+            lines.push(`**${sec.timeline.caption ?? 'Timeline'}**`);
+            for (const ev of sec.timeline.events) {
+              lines.push(`- **${ev.date} — ${ev.title}:** ${ev.detail}`);
+            }
+            lines.push('');
+          }
+          if (sec.authorities && sec.authorities.items.length > 0) {
+            lines.push(`**${sec.authorities.caption ?? 'Key Authorities'}**`);
+            for (const a of sec.authorities.items) {
+              lines.push(`- **${a.name}** (${a.kind}): ${a.summary}`);
+            }
+            lines.push('');
+          }
+          if (sec.keyTerms && sec.keyTerms.length > 0) {
+            lines.push('**Key Terms**');
+            for (const kt of sec.keyTerms) {
+              lines.push(`- **${kt.term}:** ${kt.definition}`);
+            }
+            lines.push('');
+          }
+          if (sec.recall && sec.recall.length > 0) {
+            lines.push('**Quick Check**');
+            for (const r of sec.recall) {
+              lines.push(`- Q: ${r.question}`);
+              lines.push(`  - A: ${r.answer}`);
             }
             lines.push('');
           }
@@ -298,7 +421,7 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-6 pb-10 flex flex-col">
         {viewMode === 'syllabus' ? (
-          <div className="flex items-start gap-8 xl:gap-12 flex-1">
+          <div className="flex items-start flex-1">
             <SyllabusSidebar
               subjects={SUBJECTS}
               activeSubject={activeSubject}
@@ -308,9 +431,35 @@ export default function App() {
               onSelectSubject={handleSelectSubject}
               onSelectModule={handleSelectModule}
               collapsed={sidebarCollapsed}
+              width={sidebarWidth}
               mobileOpen={mobileMenuOpen}
               onCloseMobile={() => setMobileMenuOpen(false)}
             />
+
+            {!sidebarCollapsed && (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize sidebar"
+                aria-valuemin={MIN_SIDEBAR_WIDTH}
+                aria-valuemax={MAX_SIDEBAR_WIDTH}
+                aria-valuenow={sidebarWidth}
+                tabIndex={0}
+                onPointerDown={handleStartSidebarResize}
+                onDoubleClick={() => setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}
+                onKeyDown={handleDividerKeyDown}
+                title="Drag to resize sidebar (double-click to reset)"
+                className="hidden lg:flex items-center justify-center sticky top-[72px] h-[calc(100vh-96px)] w-8 xl:w-10 shrink-0 cursor-col-resize select-none touch-none group no-print focus:outline-none"
+              >
+                <div
+                  className={`relative h-full transition-colors ${
+                    isResizingSidebar
+                      ? 'w-[2px] bg-neutral-400'
+                      : 'w-px bg-neutral-800 group-hover:w-[2px] group-hover:bg-neutral-500 group-focus-visible:w-[2px] group-focus-visible:bg-neutral-400'
+                  }`}
+                />
+              </div>
+            )}
 
             <SyllabusReader
               subject={activeSubject}
@@ -320,7 +469,7 @@ export default function App() {
             />
           </div>
         ) : viewMode === 'notes' ? (
-          <div className="flex items-start gap-8 xl:gap-12 flex-1">
+          <div className="flex items-start flex-1">
             <NotesSidebar
               subjectNotes={SUBJECT_NOTES}
               activeSubjectNotes={activeSubjectNotes}
@@ -330,9 +479,35 @@ export default function App() {
               onSelectSubject={handleSelectNotesSubject}
               onSelectModule={handleSelectNotesModule}
               collapsed={sidebarCollapsed}
+              width={sidebarWidth}
               mobileOpen={mobileMenuOpen}
               onCloseMobile={() => setMobileMenuOpen(false)}
             />
+
+            {!sidebarCollapsed && (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize sidebar"
+                aria-valuemin={MIN_SIDEBAR_WIDTH}
+                aria-valuemax={MAX_SIDEBAR_WIDTH}
+                aria-valuenow={sidebarWidth}
+                tabIndex={0}
+                onPointerDown={handleStartSidebarResize}
+                onDoubleClick={() => setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}
+                onKeyDown={handleDividerKeyDown}
+                title="Drag to resize sidebar (double-click to reset)"
+                className="hidden lg:flex items-center justify-center sticky top-[72px] h-[calc(100vh-96px)] w-8 xl:w-10 shrink-0 cursor-col-resize select-none touch-none group no-print focus:outline-none"
+              >
+                <div
+                  className={`relative h-full transition-colors ${
+                    isResizingSidebar
+                      ? 'w-[2px] bg-neutral-400'
+                      : 'w-px bg-neutral-800 group-hover:w-[2px] group-hover:bg-neutral-500 group-focus-visible:w-[2px] group-focus-visible:bg-neutral-400'
+                  }`}
+                />
+              </div>
+            )}
 
             <NotesReader
               subjectNotes={activeSubjectNotes}

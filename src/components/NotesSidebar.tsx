@@ -12,6 +12,7 @@ interface NotesSidebarProps {
   onSelectSubject: (subjectId: string) => void;
   onSelectModule: (moduleId: string) => void;
   collapsed?: boolean;
+  width?: number;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
@@ -25,6 +26,7 @@ export const NotesSidebar: React.FC<NotesSidebarProps> = ({
   onSelectSubject,
   onSelectModule,
   collapsed = false,
+  width = 280,
   mobileOpen = false,
   onCloseMobile,
 }) => {
@@ -77,16 +79,13 @@ export const NotesSidebar: React.FC<NotesSidebarProps> = ({
                   onSelectSubject(subj.subjectId);
                   if (onCloseMobile) onCloseMobile();
                 }}
-                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                className={`w-full flex items-center px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[#141414] text-neutral-100 border border-neutral-800'
                     : 'text-neutral-400 hover:text-neutral-100 hover:bg-[#121212] border border-transparent'
                 }`}
               >
                 <span className="text-[13px] font-medium truncate">{subj.subjectName}</span>
-                <span className="text-[11px] font-mono text-neutral-500 tabular-nums shrink-0">
-                  {subj.modules.length}
-                </span>
               </button>
             );
           })}
@@ -128,9 +127,6 @@ export const NotesSidebar: React.FC<NotesSidebarProps> = ({
                         }`}
                       >
                         <div className="text-[13px] font-medium leading-snug">{mod.title}</div>
-                        <div className="mt-0.5 text-[11px] font-mono text-neutral-500 tabular-nums">
-                          {mod.code} · {mod.hours}
-                        </div>
                       </button>
                     );
                   })}
@@ -145,7 +141,10 @@ export const NotesSidebar: React.FC<NotesSidebarProps> = ({
   return (
     <>
       {!collapsed && (
-        <aside className="hidden lg:block w-[280px] shrink-0 sticky top-[72px] h-[calc(100vh-96px)] no-print">
+        <aside
+          style={{ width: `${width}px` }}
+          className="hidden lg:block shrink-0 sticky top-[72px] h-[calc(100vh-96px)] no-print"
+        >
           {sidebarBody}
         </aside>
       )}

@@ -138,6 +138,16 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        widget: 'court-hierarchy',
+        flow: {
+          caption: 'Parliamentary Legislative Process',
+          steps: [
+            { title: 'Bill Drafted', detail: 'Cabinet or private member initiates bill' },
+            { title: 'Lower House', detail: '1st, 2nd Reading, Committee, 3rd Reading' },
+            { title: 'Upper House', detail: 'Senate / Legislative Council scrutiny & vote' },
+            { title: 'Royal Assent', detail: 'Governor-General / Governor signs into Act' },
+          ],
+        },
         table: {
           caption: 'Division of Powers vs Separation of Powers',
           headers: ['Concept', 'What It Divides', 'Constitutional Mechanism'],
@@ -223,6 +233,24 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             bullets: [
               'Example — Young drivers & the law: Conditions (high P-plate crash fatalities, peer distractions, speeding technology); Agencies (NSW Centre for Road Safety, media campaigns, NRMA); Mechanisms (Road Transport Legislation Amendment statutes introducing Graduated Licensing Scheme, zero BAC, mobile phone ban, passenger limits for P1 drivers); Effectiveness (substantial fall in young-driver fatalities, though enforcement and rural compliance gaps persist).',
             ],
+          },
+        ],
+        timeline: {
+          caption: 'Native Title Law Reform Timeline',
+          events: [
+            { date: '1788', title: 'Terra Nullius Applied', detail: 'British settlement declares land "belonging to no one", denying First Nations title.' },
+            { date: '1971', title: 'Milirrpum v Nabalco', detail: 'Gove Land Rights case upholds terra nullius as precedent, prompting political activism.' },
+            { date: '1992', title: 'Mabo v Queensland (No 2)', detail: 'High Court overturns terra nullius and recognises native title at common law.' },
+            { date: '1993', title: 'Native Title Act 1993 (Cth)', detail: 'Federal Parliament codifies Mabo and establishes the National Native Title Tribunal.' },
+            { date: '1996', title: 'Wik Peoples v Queensland', detail: 'High Court holds pastoral leases do not automatically extinguish native title.' },
+            { date: '1998', title: 'Native Title Amendment Act', detail: '"10-point plan" tightens claim thresholds and expands pastoralists’ rights.' },
+            { date: '2002', title: 'Yorta Yorta v Victoria', detail: 'Requires uninterrupted observance of traditional laws since sovereignty.' },
+          ],
+        },
+        recall: [
+          {
+            question: 'Why did Australia require federal legislation after Mabo (No 2) (1992)?',
+            answer: 'While the High Court established native title as a common law principle, Parliament was needed to create an accessible national framework, claims tribunal (NNTT), and validation rules via the Native Title Act 1993 (Cth).',
           },
         ],
       },
@@ -325,7 +353,7 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             explanation:
               'Technology evolves exponentially while statutory law reform is slow and constrained by national borders.',
             bullets: [
-              'Key issues: Cyberbullying and image-based abuse, online privacy and data harvesting, state/corporate surveillance (metadata retention), genetic profiling, and copyright piracy.',
+              'Key issues: misuse of interactive technologies, cyberbullying and image-based abuse, cyberspace jurisdiction, mobile phones and location tracking, online privacy/data harvesting, state/corporate surveillance (metadata retention), genetic profiling, and copyright piracy.',
               'Difficulties enforcing rights: Anonymity and encryption hide perpetrators; cross-border jurisdiction means servers and offenders sit overseas outside Australian police reach; digital content spreads instantaneously and permanently.',
               'Law reform responses: Online Safety Act 2021 (Cth) empowering the eSafety Commissioner to order takedowns of cyberbullying/harmful content; Privacy Act 1988 (Cth) reforms and mandatory data breach notifications; Copyright Amendment (Online Infringement) laws enabling ISP site-blocking; Crimes Amendment (Intimate Images) offences in NSW. Reform improves responsiveness, yet global enforcement and rapid AI/deepfake evolution remain major challenges.',
             ],
@@ -467,6 +495,22 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        flow: {
+          caption: 'Criminal Investigation & Pre-Trial Flow',
+          steps: [
+            { title: 'Report / Detect', detail: 'Police exercise LEPRA powers' },
+            { title: 'Investigate', detail: 'Warrants, forensics, ERISP interview' },
+            { title: 'Arrest & Charge', detail: 'CAN issued or accused charged' },
+            { title: 'Bail / Remand', detail: 'Bail Act 2013 unacceptable risk & show cause' },
+          ],
+        },
+        authorities: {
+          caption: 'Key Criminal Investigation Authorities',
+          items: [
+            { name: 'LEPRA 2002 (NSW)', kind: 'Legislation', summary: 'Codifies police powers of search, arrest, warrants, and 6-hour detention limits.' },
+            { name: 'Bail Act 2013 (NSW)', kind: 'Legislation', summary: 'Applies "unacceptable risk" test and reverses onus for serious "show cause" offences.' },
+          ],
+        },
       },
       {
         id: 'crime-trial',
@@ -507,6 +551,21 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        authorities: {
+          caption: 'Key Trial Process Authorities',
+          items: [
+            { name: 'Dietrich v The Queen (1992)', kind: 'Case', summary: 'No automatic right to state-funded counsel, but serious trials should be stayed if indigent accused lacks representation.' },
+            { name: 'Evidence Act 1995 (NSW)', kind: 'Legislation', summary: 'Governs admissibility, hearsay, and exclusion of improperly obtained evidence (s 138).' },
+            { name: 'Jury Amendment (Verdicts) Act 2006', kind: 'Legislation', summary: 'Permits 11–1 majority verdicts after at least 8 hours deliberation in NSW criminal trials.' },
+            { name: 'Crimes Act 1900 (NSW)', kind: 'Legislation', summary: 'Sets out major indictable offences and statutory defences (e.g. extreme provocation).' },
+          ],
+        },
+        recall: [
+          {
+            question: 'How does a complete defence differ from a partial defence to murder?',
+            answer: 'A complete defence (e.g. self-defence, mental illness, duress) results in a full acquittal, whereas a partial defence to murder (extreme provocation or substantial impairment) reduces a murder charge to manslaughter.',
+          },
+        ],
       },
       {
         id: 'crime-sentencing',
@@ -532,7 +591,7 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             explanation:
               'Modern sentencing combines traditional imprisonment with community-based corrections, restorative justice, and post-sentence public protection.',
             bullets: [
-              'Types of penalties: Caution, Criminal Infringement Notice (on-the-spot fine), No conviction recorded (s 10 dismissal / Conditional Release Order without conviction), Fine (calculated in penalty units, currently $110 in NSW), Conditional Release Order (CRO—replaced good behaviour bonds), Community Correction Order (CCO—community service/supervision), Intensive Correction Order (ICO—replaced suspended sentences & home detention, served in community with strict conditions/electronic monitoring), Forfeiture of assets (proceeds of crime), Imprisonment (last resort, full-time custody), Diversionary programs (MERIT, Drug Court).',
+              'Types of penalties: Caution, Criminal Infringement Notice (on-the-spot fine), No conviction recorded (s 10 dismissal / Conditional Release Order without conviction), Fine (calculated in penalty units, currently $110 in NSW), Conditional Release Order (CRO—replaced good behaviour bonds), Community Correction Order (CCO—replaced community service orders and probation), Intensive Correction Order (ICO—replaced suspended sentences, home detention, and periodic detention, served in community with strict conditions/electronic monitoring), Forfeiture of assets (proceeds of crime), Imprisonment (last resort, full-time custody), Diversionary programs (MERIT, Drug Court).',
               'Alternative sentencing: Circle Sentencing (for Indigenous offenders in Local Court involving elders and victims to improve cultural legitimacy and reduce recidivism) and Restorative Justice (facilitated victim–offender conferencing).',
               'Post-sentencing considerations: Security classification (max/med/min), Protective custody (at-risk inmates), Parole (conditional early release after non-parole period), Preventative & Continued detention (detaining high-risk sex/violent offenders past sentence expiry under Crimes (High Risk Offenders) Act 2006—controversial clash with rule of law/double punishment), Sexual Offenders Registration (Child Protection Register), and Deportation (cancelling visas of non-citizens sentenced to 12+ months under Migration Act s 501).',
             ],
@@ -628,6 +687,16 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
             ],
           },
         ],
+        timeline: {
+          caption: 'Evolution of International Human Rights Instruments',
+          events: [
+            { date: '1945', title: 'UN Charter', detail: 'Commits member states to promoting human rights and fundamental freedoms.' },
+            { date: '1948', title: 'UDHR Adopted', detail: '30-article foundational soft-law declaration establishing universal human rights standards.' },
+            { date: '1966', title: 'ICCPR & ICESCR Signed', detail: 'Translates UDHR principles into two legally binding international covenants.' },
+            { date: '1976', title: 'Covenants Enter Force', detail: 'Creates the International Bill of Rights alongside the UDHR.' },
+            { date: '2007', title: 'UNDRIP Adopted', detail: 'Affirms collective self-determination, land, and cultural rights of Indigenous peoples.' },
+          ],
+        },
       },
       {
         id: 'hr-promoting-enforcing',
@@ -672,7 +741,7 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
           {
             heading: 'Case model: Human trafficking and modern slavery',
             explanation:
-              'Contemporary slavery involves forced labour, debt bondage, sexual exploitation, and forced marriage across global supply chains and domestic borders.',
+              'Syllabus issue options include genocide, treatment of refugees and asylum seekers, child soldiers, abuse of children, torture, capital punishment, arbitrary detention, religious discrimination, discrimination against women, exploitation of workers, limitations on free speech, or human trafficking and slavery—illustrated below via modern slavery.',
             bullets: [
               'Legal responses (International): UN Protocol to Prevent, Suppress and Punish Trafficking in Persons (Palermo Protocol 2000), ILO Forced Labour Convention.',
               'Legal responses (Domestic): Criminal Code Act 1995 (Cth) Divisions 270–271 criminalising slavery, sexual servitude, and forced marriage (e.g. R v Tang 2008—first High Court slavery conviction); Modern Slavery Act 2018 (Cth) requiring large businesses (>$100m revenue) to publish annual supply-chain Modern Slavery Statements.',
@@ -687,7 +756,7 @@ export const LEGAL_STUDIES_NOTE_MODULES: ModuleNotes[] = [
   {
     moduleId: 'ls-options',
     code: 'HSC PART III',
-    title: 'Options (All 7 Options)',
+    title: 'Options (Choose Two)',
     year: 'Year 12',
     hours: '25% each (50% total)',
     overview:

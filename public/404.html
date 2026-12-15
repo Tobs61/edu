@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>edu</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var parts = loc.pathname.split('/').filter(Boolean);
+        var basePath = parts.length > 1 ? '/' + parts[0] + '/' : '/';
+        loc.replace(loc.origin + basePath + (loc.hash || '#overview'));
+      })();
+    </script>
+  </head>
+  <body style="background:#0A0A0A;color:#EDEDED;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0">
+    <p style="font-size:14px;color:#A3A3A3">
+      Redirecting to <a href="./" style="color:#EDEDED;text-decoration:underline">edu</a>...
+    </p>
+  </body>
+</html>

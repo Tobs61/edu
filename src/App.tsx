@@ -82,8 +82,75 @@ const FLASHCARDS_PROGRESS_STORAGE_KEY = 'edu-flashcards-progress';
 const clampSidebarWidth = (w: number) =>
   Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, w));
 
+interface ParsedHashRoute {
+  viewMode: ViewMode;
+  subjectId: string;
+  moduleId: string;
+  flashcardsScopeAll: boolean;
+}
+
+const DEFAULT_SUBJECT_ID = 'business-studies';
+const DEFAULT_MODULE_ID = 'bs-nature';
+
+const parseHashRoute = (hash: string): ParsedHashRoute => {
+  const cleaned = hash.replace(/^#\/?/, '').trim();
+  if (!cleaned) {
+    return {
+      viewMode: 'overview',
+      subjectId: DEFAULT_SUBJECT_ID,
+      moduleId: DEFAULT_MODULE_ID,
+      flashcardsScopeAll: false,
+    };
+  }
+
+  const [rawView, rawSubject, rawModule] = cleaned.split('/');
+  const validView: ViewMode =
+    rawView === 'syllabus' || rawView === 'notes' || rawView === 'flashcards' || rawView === 'overview'
+      ? rawView
+      : 'overview';
+
+  const subj = SUBJECTS.find((s) => s.id === rawSubject) ?? SUBJECTS.find((s) => s.id === DEFAULT_SUBJECT_ID) ?? SUBJECTS[0];
+  if (validView === 'flashcards' && rawModule === 'all') {
+    return {
+      viewMode: 'flashcards',
+      subjectId: subj.id,
+      moduleId: subj.modules[0].id,
+      flashcardsScopeAll: true,
+    };
+  }
+
+  const mod = subj.modules.find((m) => m.id === rawModule) ?? subj.modules[0];
+  return {
+    viewMode: validView,
+    subjectId: subj.id,
+    moduleId: mod.id,
+    flashcardsScopeAll: false,
+  };
+};
+
+const formatHashRoute = (
+  viewMode: ViewMode,
+  subjectId: string,
+  moduleId: string,
+  flashcardsScopeAll: boolean
+): string => {
+  if (viewMode === 'overview') return '#overview';
+  if (viewMode === 'flashcards' && flashcardsScopeAll) {
+    return `#flashcards/${subjectId}/all`;
+  }
+  return `#${viewMode}/${subjectId}/${moduleId}`;
+};
+
 export default function App() {
-  const [viewMode, setViewMode] = useState<ViewMode>('overview');
+  const initialRoute = useMemo(() => {
+    try {
+      return parseHashRoute(window.location.hash);
+    } catch {
+      return parseHashRoute('');
+    }
+  }, []);
+
+  const [viewMode, setViewMode] = useState<ViewMode>(initialRoute.viewMode);
   const [yearFilter, setYearFilter] = useState<YearFilter>('All');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -155,9 +222,11 @@ export default function App() {
     }
   };
 
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>('business-studies');
-  const [selectedModuleId, setSelectedModuleId] = useState<string>('bs-nature');
-  const [flashcardsScopeAll, setFlashcardsScopeAll] = useState<boolean>(false);
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(initialRoute.subjectId);
+  const [selectedModuleId, setSelectedModuleId] = useState<string>(initialRoute.moduleId);
+  const [flashcardsScopeAll, setFlashcardsScopeAll] = useState<boolean>(
+    initialRoute.flashcardsScopeAll
+  );
   const [flashcardProgress, setFlashcardProgress] = useState<Record<string, CardStatus>>(() => {
     try {
       const saved = window.localStorage.getItem(FLASHCARDS_PROGRESS_STORAGE_KEY);
@@ -214,6 +283,38 @@ export default function App() {
   );
 
   const activeFlashcardsModuleId = flashcardsScopeAll ? 'all' : activeModule.id;
+
+  const isSyncingFromHashRef = useRef(false);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseHashRoute(window.location.hash);
+      isSyncingFromHashRef.current = true;
+      setViewMode(next.viewMode);
+      setSelectedSubjectId(next.subjectId);
+      setSelectedModuleId(next.moduleId);
+      setFlashcardsScopeAll(next.flashcardsScopeAll);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (isSyncingFromHashRef.current) {
+      isSyncingFromHashRef.current = false;
+      return;
+    }
+    const nextHash = formatHashRoute(
+      viewMode,
+      activeSubject.id,
+      activeModule.id,
+      flashcardsScopeAll
+    );
+    if (window.location.hash !== nextHash) {
+      if (!window.location.hash && viewMode === 'overview') return;
+      window.location.hash = nextHash;
+    }
+  }, [viewMode, activeSubject.id, activeModule.id, flashcardsScopeAll]);
 
   const handleYearFilterChange = (yr: YearFilter) => {
     setYearFilter(yr);
